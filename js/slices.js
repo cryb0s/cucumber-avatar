@@ -141,7 +141,8 @@ function sliceCrumbs(n,spread,pick){
    ordinary slice, a critical one or a Dimension Slash; left out, the chance settings decide. */
 function slice(who,kind){
  if(kind===true)kind='crit';else if(kind===false)kind='cut';
- if(!kind){var r=Math.random()*100,d=v('dimPct');kind=r<d?'dim':r<d+v('critPct')?'crit':'cut'}
+ /* while the avatar is powered up a Dimension Slash is 5 points likelier */
+ if(!kind){var r=Math.random()*100,d=v('dimPct')+(puOn()?5:0);kind=r<d?'dim':r<d+v('critPct')?'crit':'cut'}
  /* one Dimension Slash at a time */
  if(kind==='dim'&&dim)kind='crit';
  head.updateMatrixWorld();
@@ -175,6 +176,8 @@ function dimUpdate(dt){
 /* an ordinary slice: a shallow cut. flurry is set for the cuts of a Dimension Slash, which show
    no name: 1 for its big opening slashes, 2 for its quick cuts. */
 function sliceCut(who,flurry){
+ /* powered up: it dodges the blade */
+ if(puOn()){puMissCut(who,flurry);return}
  var a,y,ph,cs,sn,rc,l=flurry===1?biteRnd(.38,.46):biteRnd(.24,.38),tries=0,ok=false,ey=v('eyeY'),my=v('mouthY');
  /* a random slanted line the viewer can see. Its middle and both ends stay clear of the eyes,
     the mouth and any end that is cut off; it also avoids earlier cuts and bites while there is room. */
@@ -210,6 +213,7 @@ function sliceCut(who,flurry){
 /* a critical slice: straight through, and the end past the cut falls off. A Dimension Slash
    names the end ('top' or 'bot') and is quiet: no "CRITICAL!" and no name. */
 function sliceOff(who,end,quiet){
+ if(puOn()){puMissOff(who,end,quiet);return}
  var ey=v('eyeY'),my=v('mouthY'),free={top:ey+.7<1.42&&!v('hat'),bot:true},i,n=vTh.length;
  /* the birthday hat sits on the top end, so that end stays on while the hat is worn */
  severs.forEach(function(e){if(!e.heal)free[e.top?'top':'bot']=false});

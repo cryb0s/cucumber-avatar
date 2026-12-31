@@ -29,6 +29,9 @@ function loop(){
  py+=vs*.05;
  /* flinch away from a fresh bite or slice */
  roll+=biteKick*biteSide*.16;py-=biteKick*.07;
+ /* power-up: hovering, sidestepping an attack, and slouching when it is worn out */
+ powerUpdate(dt,t);
+ yaw*=1-.5*pu.weak;pitch+=puPose.p;roll+=puPose.r;px+=puPose.x;py+=puPose.y;
  head.rotation.set(pitch,yaw,roll,'YXZ');head.position.set(px,py,0);
  head.scale.set(1-vs*.05+br*.5,1+vs*.1+br,1-vs*.05+br*.5);
  var pickle=isPickle();cuke.material=pickle?pickleMat:cukeMat;
@@ -38,7 +41,7 @@ function loop(){
  if(asleep)drawSleep(t);
  faceUpdate(dt,t);
  zzz(t,sa);
- camera.position.z=v('size')*(1+.1*hatCam);camera.position.y=.2+.12*hatCam;
+ camera.position.z=v('size')*(1+.1*hatCam+.16*pu.cam);camera.position.y=.2+.12*hatCam+.2*pu.cam;
  eyeL.mesh.scale.set(v('eyeS'),v('eyeS'),1);eyeR.mesh.scale.set(v('eyeS'),v('eyeS'),1);
  mouthP.mesh.scale.set(v('mouthS'),v('mouthS'),1);
  setPos(eyeL,-v('eyeX'),v('eyeY'));setPos(eyeR,v('eyeX'),v('eyeY'));setPos(mouthP,0,v('mouthY'));

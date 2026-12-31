@@ -196,19 +196,23 @@ function thLaunch(q){
  TH_TYPES.forEach(function(t){if(t.id===q.id)T=t});
  if(!T){do{T=TH_TYPES[Math.floor(Math.random()*TH_TYPES.length)]}while(T.id===thLast&&TH_TYPES.length>1)}
  thLast=T.id;
- var side=Math.random()<.5?-1:1,ey=v('eyeY'),my=v('mouthY'),a,y,tries=0,ok=false;
+ var side=Math.random()<.5?-1:1,ey=v('eyeY'),my=v('mouthY'),a,y,tries=0,ok=false,miss=puOn();
  /* a spot on the front half that is on the skin; stains keep clear of the face, bonks can land anywhere */
  while(!ok&&tries++<60){
   a=side*biteRnd(.05,1.45);y=biteRnd(-1.2,1.15);
   ok=skinY(a,y+.1)===y+.1&&skinY(a,y-.1)===y-.1;
   if(ok&&T.kind==='splat'&&Math.abs(a)<.95&&y>my-.5&&y<ey+.42)ok=false;
  }
+ /* powered up, it will sidestep: aim at the flank it is about to leave */
+ if(miss){a=side*biteRnd(.7,1.2);y=biteRnd(-1.1,.3)}
  thSpot(a,y,thP,thN);
  var halfH=camera.position.z*Math.tan(camera.fov*Math.PI/360),halfW=halfH*camera.aspect;
  var o={T:T,who:q.who,a:a,y:y,t:0,st:'fly',tt:T.T*biteRnd(.9,1.15),start:new THREE.Vector3(),prev:new THREE.Vector3(),
   v:new THREE.Vector3(),q:new THREE.Quaternion(),axis:new THREE.Vector3(),root:new THREE.Group(),age:0,sq:0,H:0};
  if(Math.random()<.25){o.start.set(side*biteRnd(0,halfW*.7),halfH+.8,biteRnd(.8,2));o.H=biteRnd(.1,.3)}
  else{o.start.set(side*(halfW+.8),thP.y+biteRnd(-.4,1),biteRnd(.6,2.4));o.H=biteRnd(.35,.9)}
+ /* a throw that is going to miss is lobbed high from the side, so that it drops past the avatar and not into it */
+ if(miss){o.miss=true;o.side=side;o.fix=thP.clone().addScaledVector(thN,T.rad);if(o.start.y<halfH)o.H=Math.max(1.5,(halfW+.3)*.75)}
  o.pivot=T.build();o.root.add(o.pivot);o.root.position.copy(o.start);o.prev.copy(o.start);scene.add(o.root);
  if(T.pan){o.q.setFromEuler(new THREE.Euler(biteRnd(-.4,.4),biteRnd(0,TAU),biteRnd(-.4,.4)));o.axis.set(0,1,0).applyQuaternion(o.q)}
  else{o.q.setFromEuler(new THREE.Euler(biteRnd(0,TAU),biteRnd(0,TAU),biteRnd(0,TAU)));o.axis.set(biteRnd(-1,1),biteRnd(-1,1),biteRnd(-1,1)).normalize()}
@@ -273,15 +277,20 @@ function throwsUpdate(dt){
   o.t+=dt;
   if(o.st==='fly'){
    var s=Math.min(1,o.t/o.tt);
-   thSpot(o.a,o.y,thP,thN);thE.copy(thP).addScaledVector(thN,T.rad);
+   /* the power-up ran out before it got there: it lands after all */
+   if(o.miss&&!o.dg&&!puOn())o.miss=false;
+   if(o.miss){thE.copy(o.fix);if(!o.dg&&s>=.45){o.dg=true;puDodge(-o.side*.95,0,.6);puDrain(1)}}
+   else{thSpot(o.a,o.y,thP,thN);thE.copy(thP).addScaledVector(thN,T.rad)}
    o.prev.copy(o.root.position);
    o.root.position.lerpVectors(o.start,thE,s);o.root.position.y+=o.H*4*s*(1-s);
    o.v.copy(o.root.position).sub(o.prev).multiplyScalar(1/Math.max(dt,.004));
    thQa.setFromAxisAngle(o.axis,o.rate*dt);o.q.premultiply(thQa);
-   if(T.pan){var w=Math.max(0,Math.min(1,(s-.55)/.4));w=w*w*(3-2*w);
+   if(T.pan&&!o.miss){var w=Math.max(0,Math.min(1,(s-.55)/.4));w=w*w*(3-2*w);
     thQa.setFromUnitVectors(thUpY,thN);o.pivot.quaternion.copy(o.q).slerp(thQa,w)}
    else o.pivot.quaternion.copy(o.q);
-   if(s>=1){o.root.position.copy(thE);thImpact(o,dt)}
+   if(s>=1){o.root.position.copy(thE);
+    if(o.miss){o.st='bounce';o.age=0;if(v('throwName'))puMissTag(thE,o.who?o.who+' missed!':'MISS!')}
+    else thImpact(o,dt)}
   }else if(o.st==='squash'){
    o.sq+=dt/.1;var p=Math.min(1,o.sq);
    thSpot(o.a,o.y,thP,thN);

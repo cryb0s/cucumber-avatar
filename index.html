@@ -105,6 +105,19 @@
 <label>Streamer.bot address <input data-s type="text" id="sbAddr" value="127.0.0.1:8080"></label>
 <label>Password (if set) <input data-s type="password" id="sbPass" value="" autocomplete="off"></label>
 </details>
+<details class="sec" id="sec-power">
+<summary>Power-up</summary>
+<p id="puStatus">Power-up: off</p>
+<p class="hint">While it is powered up, bites, slices and throws all miss. Every dodge drains its energy bar.</p>
+<label><span>Roll for it every <b data-val="puEvery"></b> min</span> <input data-s type="range" id="puEvery" min="1" max="240" step="1" value="60"></label>
+<label><span>Chance on each roll: <b data-val="puPct"></b>%</span> <input data-s type="range" id="puPct" min="0" max="100" step="1" value="10"></label>
+<label><span>Dodges to empty the bar: <b data-val="puHits"></b></span> <input data-s type="range" id="puHits" min="4" max="60" step="1" value="20"></label>
+<label><span>Worn out for <b data-val="puWeak"></b> sec</span> <input data-s type="range" id="puWeak" min="10" max="300" step="5" value="60"></label>
+<label>Power-up sound volume <input data-s type="range" id="puVol" min="0" max="1" step=".05" value=".8"></label>
+<label>Streamer.bot action name <input data-s type="text" id="sbPower" value="Cucumber Power Up"></label>
+<label>Test it (or press U) <span><button id="puTest">Power up</button> <button id="puStop">Stop</button></span></label>
+<div class="reset-row"><button data-reset>Reset section</button></div>
+</details>
 <details class="sec" id="sec-setup">
 <summary>Setup</summary>
 <label>Camera <select id="camsel"></select></label>
@@ -113,7 +126,7 @@
 <label>Reverse nod <input data-s type="checkbox" id="invP"></label>
 <label>Reverse tilt <input data-s type="checkbox" id="invR"></label>
 <label>Background <select data-s id="bg"><option value="dark">Dark</option><option value="magenta">Magenta screen (best for keying)</option><option value="green">Green screen</option><option value="transparent">Transparent</option></select></label>
-<p class="hint">Press H to show or hide this panel, P to switch between cucumber and pickle, T for the birthday hat, F for the face, B to test a bite, S to test a slice, D for a Dimension Slash, and X to throw something. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
+<p class="hint">Press H to show or hide this panel, P to switch between cucumber and pickle, T for the birthday hat, F for the face, B to test a bite, S to test a slice, D for a Dimension Slash, X to throw something, and U to power up. In OBS, right-click the source and choose Interact, then hover over the top right corner for the gear.</p>
 </details>
 </div>
 
@@ -129,6 +142,7 @@
 <script src="js/picklemode.js"></script>
 <script src="js/throws.js"></script>
 <script src="js/hat.js"></script>
+<script src="js/powerup.js"></script>
 <script src="js/tracking.js"></script>
 <script src="js/reactions.js"></script>
 <script src="js/streamerbot.js"></script>

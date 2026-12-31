@@ -14,6 +14,7 @@ A 3D cucumber streaming avatar that follows your head, with **your real eyes and
 - A **cartoon face** as an alternative to your real eyes and mouth: drawn eyes, eyebrows and mouth that copy your blinks, brows, gaze and mouth shape. Press **F** to switch.
 - **Slices from Twitch chat**: a third reward flashes a blade across the avatar and leaves a shallow cut. One slice in ten is **CRITICAL!** and cuts an end clean off, and one in twenty is a **Dimension Slash**: a flurry of cuts that ends with both ends cut off. Everything grows back.
 - **Throw object from Twitch chat**: one reward throws a random object at the avatar. Tomatoes, peaches, plums and water balloons splat and leave a stain that runs down the skin. A rubber duck, a tennis ball and a frying pan bonk it, bounce off, and leave it seeing stars.
+- **Power-up**: now and then the avatar powers up, with spiky golden hair and a blazing aura. While it lasts it dodges every bite, slice and throw, until chat has drained its energy bar. Then it is worn out for a minute.
 - Everything runs locally in your browser. Your webcam video and microphone are never uploaded anywhere.
 
 > **Status:** early prototype, built and tweaked by hand. Expect rough edges.
@@ -136,6 +137,46 @@ It works the same way as bites. The avatar throws something when **an action nam
 - Splats use the wet slap sounds in `sounds/plaps/`. The duck, ball and pan sounds are made on the spot, so there are no extra sound files.
 - Everything is drawn in code, so there are no new image or model files. To add an object, add a build function and an entry to `TH_TYPES` in `js/throws.js`.
 
+## Power-up
+
+Now and then the avatar powers up. Spiky golden hair shoots out of its head, a flame-like aura burns around it, it hovers a little, and an energy bar appears beside it. The surge also closes every bite and cut and burns off any stains.
+
+**While it is powered up, nothing chat does can touch it.** It sidesteps every attack:
+
+- a **bite** snaps shut on thin air where it was,
+- a **slice** flashes through empty space, and the same goes for a critical slice and for every cut of a Dimension Slash,
+- a **thrown object** sails past and falls out of the picture.
+
+Chat can still break it. Every dodge drains the energy bar, and the bar shows how far gone it is:
+
+| Energy | Bar | Avatar |
+| --- | --- | --- |
+| 100% to 75% | pulsing blue, crackling with sparks | full aura, hair fully spiked |
+| 75% to 50% | steady green | smaller aura, hair starting to droop |
+| 50% to 25% | squirming yellow | faint aura, hair mostly flat |
+| 25% to 0% | pulsing red | a wisp of aura, hair just parted in the middle |
+
+At zero the hair falls off, the aura goes out and "POWER DOWN!" flashes. The avatar is then **worn out** for a minute: it slouches, glows faintly red, and every attack lands again. After that it is back to normal.
+
+An ordinary bite, slice or throw counts as one dodge, and by default twenty dodges empty the bar. A critical slice counts as two, and a whole Dimension Slash as about five. To give chat a better shot at that, the Dimension Slash chance is 5 points higher while the avatar is powered up (10% with the default setting), and goes back to normal as soon as the power-up ends.
+
+**When it happens.** Once an hour the avatar rolls the dice, with a 10% chance of powering up. You can also set it off yourself: press **U**, click **Power up** in the panel, or run a Streamer.bot action named `Cucumber Power Up` (handy for a Stream Deck button). Pressing **U** again, or **Stop**, ends it quietly without the worn-out minute.
+
+The **Power-up** section of the settings panel has:
+
+- **Roll for it every (min)** and **Chance on each roll (%)**: how often it rolls and how likely each roll is. Set the chance to 0 to leave it to you alone. The status line at the top of the section counts down to the next roll.
+- **Dodges to empty the bar**: how much work chat has to do.
+- **Worn out for (sec)**: how long it stays vulnerable afterwards.
+- **Power-up sound volume**: the level of `sounds/powerup.mp3`, which plays when it powers up. Zero turns it off.
+- **Streamer.bot action name**: the action (or reward) that sets it off. Clear the box to turn that off.
+
+Good to know:
+
+- The birthday hat is blown off for as long as the hair is there, and comes back afterwards.
+- The camera zooms out a little while it is powered up, to make room for the hair and the aura.
+- The bar sits to the right of the avatar. In a very narrow window the avatar can cover part of it when it dodges that way.
+- The hair and aura appear when the sound bursts, 0.4 seconds in. That is `PU_BURST` in `js/powerup.js`, if you replace the sound.
+
 ## Settings panel
 
 The panel starts with the status line, **Recenter**, the **Avatar** switch, the **Face** switch and the **Birthday hat** checkbox, which stay visible. Below that are collapsible sections. Click a heading to open it; only one is open at a time, and the one you had open comes back next time. Sections with sliders for the look (Movement, Eyes, Mouth, Face layout) have a **Reset section** button. Click it twice to confirm.
@@ -149,6 +190,7 @@ The panel starts with the status line, **Recenter**, the **Avatar** switch, the 
 | **Cartoon face** | Settings for the cartoon face: blink sensitivity, how much the brows, mouth and eye gaze move, brow height, whether to show teeth and tongue, and a live readout of what the tracker sees. The crop, brightness and outline sliders in **Eyes** and **Mouth** only affect the real face. |
 | **Reactions** | How much the pickle drips, voice reaction (with mic level meter, strength and sensitivity), sleep when the face is lost, how long before it falls asleep, and a **Preview sleep** button. |
 | **Chat redeems** | **Bites**: action or reward name, how long bites and cuts take to grow back, whether to show who took it, bite sound volume, and a **Take a bite** test button. **Throw object**: action or reward name, how long stains last, whether to show who threw it, throw sound volume, and a **Throw** test button with an object picker. **Pickle Mode**: action or reward name, how long it lasts, **Start** and **Stop** test buttons, and the swing sound volume. **Slices**: action or reward name, critical chance, Dimension Slash chance, slice sound volume, and **Slice**, **Critical** and **Dimension** test buttons. **Connection**: Streamer.bot on/off, address and password. A dot beside the heading shows the connection: green when connected, amber when it is trying, grey when off. |
+| **Power-up** | How often it rolls for a power-up and the chance on each roll, how many dodges empty the energy bar, how long it is worn out afterwards, the sound volume, the Streamer.bot action name, and **Power up** and **Stop** buttons. |
 | **Setup** | Camera, mirror mode, reverse turn/nod/tilt, and background color. |
 
 Slider values are saved in the browser's local storage for that window or profile.
@@ -182,11 +224,13 @@ js/tracking.js      Webcam, MediaPipe face tracking, head pose, patch drawing
 js/reactions.js     Microphone voice reaction, sleep preview
 js/picklemode.js    Timed Pickle Mode and the pickle's swing sounds
 js/hat.js           Birthday hat
-js/streamerbot.js   Listens to Streamer.bot and triggers bites, Pickle Mode, slices and throws
+js/powerup.js       Power-up: hair, aura, energy bar, dodging, the worn-out state
+js/streamerbot.js   Listens to Streamer.bot and triggers bites, Pickle Mode, slices, throws and the power-up
 sounds/chomp.mp3    Sound played when a bite is taken
 sounds/plaps/       Wet slap sounds for the swinging pickle
 sounds/slice*.mp3   Blade sounds for slices and critical slices
 sounds/dimension-slash.mp3  Sound the Dimension Slash is timed to
+sounds/powerup.mp3  Sound played when the avatar powers up
 js/main.js          Render loop and startup
 ```
 

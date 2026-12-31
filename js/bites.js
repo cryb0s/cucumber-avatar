@@ -139,6 +139,8 @@ function biteSound(){
 
 /* Take a bite. who is the name to show (may be empty). */
 function bite(who){
+ /* powered up: it dodges, and the teeth close on thin air */
+ if(puOn()){puMissBite(who);return}
  var a,y,r=biteRnd(.24,.33),tries=0,ok=false,ey=v('eyeY'),my=v('mouthY');
  /* a random spot the viewer can see, clear of the eyes, the mouth, earlier bites and any end that is cut off */
  while(!ok&&tries++<40){
